@@ -7,27 +7,27 @@
 <a href=/categories/scientific-computing/>Scientific Computing</a></div><div class=tags><i class="fa-solid fa-tag" aria-hidden=true></i>
 <span class=tag><a href=/tags/numerical-integration/>Numerical Integration</a>
 </span><span class=separator>•</span>
-<span class=tag><a href=/tags/sparse-grids/>Sparse Grids</a></span></div></div></header><div class=post-content><p>I recently read a paper (Heiss and Winschel 2008) that advocated the use of certain techniques (Sparse Grids, SG henceforth) in numerical integration to calculate likelihood functions, as opposed to using Monte Carlo (MC henceforth) methods for the same. While approximating integrals with MC methods are simpler to implement, they might lead to integral values with considerable simulation error (Skrainka and Judd 2011). This post attempts to demonstrate the claim in Skrainka and Judd (2011) using two very simple integrals, to which we already know the value. I attempt to compare the outcomes from using MC and SG.</p><p>The integrals I&rsquo;ll be evaluating are:</p><p>$$
+<span class=tag><a href=/tags/sparse-grids/>Sparse Grids</a></span></div></div></header><div class=post-content><p>I recently read a paper (Heiss and Winschel 2008) that advocated the use of certain techniques (Sparse Grids, SG henceforth) in numerical integration to calculate likelihood functions, as opposed to using Monte Carlo (MC henceforth) methods for the same. While approximating integrals with MC methods are simpler to implement, they might lead to integral values with considerable simulation error (Skrainka and Judd 2011). This post attempts to demonstrate the claim in Skrainka and Judd (2011) using two very simple integrals, to which we already know the value. I attempt to compare the outcomes from using MC and SG.</p><p>The integrals I&rsquo;ll be evaluating are:</p>$$
 \int_{-\infty}^{\infty} \left( \sum_{i=1}^{5} x_i \right) dF_{X} \tag{1}
-$$</p><p>and</p><p>$$
+$$<p>and</p>$$
 \int_{-\infty}^{\infty} \left( \prod_{i=1}^{5} x_i^2 \right) dF_{X} \tag{2}
-$$</p><p>where $X = {x_i}_{i=1}^{5}$ is a five dimensional random variable, which is distributed according to the multivariate standard normal:</p><p>$$
+$$<p>where $X = \{x_i\}_{i=1}^{5}$ is a five dimensional random variable, which is distributed according to the multivariate standard normal:</p>$$
 X \sim N\left( \left[ \begin{array}
 {r}
-0 \
-0 \
-0 \
-0 \
-0 \
+0 \\
+0 \\
+0 \\
+0 \\
+0 \\
 \end{array}\right], \left[ \begin{array}
 {rrrrr}
-1 & 0 & 0 & 0 & 0 \
-0 & 1 & 0 & 0 & 0 \
-0 & 0 & 1 & 0 & 0 \
-0 & 0 & 0 & 1 & 0 \
-0 & 0 & 0 & 0 & 1 \
+1 & 0 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 & 0 \\
+0 & 0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 0 & 1 \\
 \end{array}\right] \right)
-$$</p><p>Given the distribution of $X$, the values of the integrals above are easily obtained from standard results (the value of (1) is $0$ and that of (2) is $1$) respectively.</p><p>I write some utility functions in Python to compute the integrands above:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>import</span> <span class=nn>numpy</span> <span class=k>as</span> <span class=nn>np</span>
+$$<p>Given the distribution of $X$, the values of the integrals above are easily obtained from standard results (the value of (1) is $0$ and that of (2) is $1$) respectively.</p><p>I write some utility functions in Python to compute the integrands above:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>import</span> <span class=nn>numpy</span> <span class=k>as</span> <span class=nn>np</span>
 </span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>chaospy</span>
 </span></span><span class=line><span class=cl>
 </span></span><span class=line><span class=cl><span class=n>d</span> <span class=o>=</span> <span class=mi>5</span>  <span class=c1># the random vector is five dimensional</span>
@@ -87,9 +87,9 @@ $$</p><p>Given the distribution of $X$, the values of the integrals above are ea
 0.74295
 0.61654
 0.67048
-</code></pre><p>The five runs range from about $0.424$ to $0.743$; the worst run is roughly $58%$ below the true value of the integral. This variability could be worse with more complicated integrands. One suggestion to reduce variability in MC methods is to increase the number of draws, but that would entail a lot of calculations and result in longer runtimes.</p><p>To conclude, we have shown with this simple example how results from numerical integration using MC methods have high variability, and more often than not, it would be good idea to increase the number of draws being used to approximate an integral, or use a different method altogether (SG).</p><h2 id=references>References
+</code></pre><p>The five runs range from about $0.424$ to $0.743$; the worst run is roughly $58\%$ below the true value of the integral. This variability could be worse with more complicated integrands. One suggestion to reduce variability in MC methods is to increase the number of draws, but that would entail a lot of calculations and result in longer runtimes.</p><p>To conclude, we have shown with this simple example how results from numerical integration using MC methods have high variability, and more often than not, it would be good idea to increase the number of draws being used to approximate an integral, or use a different method altogether (SG).</p><h2 id=references>References
 <a class=heading-link href=#references><i class="fa-solid fa-link" aria-hidden=true title="Link to heading"></i>
-<span class=sr-only>Link to heading</span></a></h2><p>Genz, Alan, Frank Bretz, Tetsuhisa Miwa, et al. 2019. <em><span class=nocase>mvtnorm</span>: Multivariate Normal and t Distributions</em>. <a href="https://CRAN.R-project.org/package=mvtnorm" class=external-link target=_blank rel=noopener>https://CRAN.R-project.org/package=mvtnorm</a>.</p><p>Heiss, Florian, and Viktor Winschel. 2008. &ldquo;Likelihood Approximation by Numerical Integration on Sparse Grids.&rdquo; <em>Journal of Econometrics</em> 144 (1): 62&ndash;80.</p><p>Skrainka, Benjamin S, and Kenneth L Judd. 2011. &ldquo;High Performance Quadrature Rules: How Numerical Integration Affects a Popular Model of Product Differentiation.&rdquo; <em>Available at SSRN 1870703</em>.</p></div><footer></footer></article><link rel=stylesheet href=https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css integrity=sha384-vKruj+a13U8yHIkAyGgK1J3ArTLzrFGBbBc0tDp4ad/EyewESeXE/Iv67Aj8gKZ0 crossorigin=anonymous><script defer src=https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.js integrity=sha384-PwRUT/YqbnEjkZO0zZxNqcxACrXe+j766U2amXcgMg5457rve2Y7I6ZJSm2A0mS4 crossorigin=anonymous></script><script defer src=https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/contrib/auto-render.min.js integrity=sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05 crossorigin=anonymous onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:!0},{left:"$",right:"$",display:!1},{left:"\\(",right:"\\)",display:!1},{left:"\\[",right:"\\]",display:!0}]})'></script></section></div><footer class=footer><section class=container>©
+<span class=sr-only>Link to heading</span></a></h2><p>Genz, Alan, Frank Bretz, Tetsuhisa Miwa, et al. 2019. <em><span class=nocase>mvtnorm</span>: Multivariate Normal and t Distributions</em>. <a href="https://CRAN.R-project.org/package=mvtnorm" class=external-link target=_blank rel=noopener>https://CRAN.R-project.org/package=mvtnorm</a>.</p><p>Heiss, Florian, and Viktor Winschel. 2008. &ldquo;Likelihood Approximation by Numerical Integration on Sparse Grids.&rdquo; <em>Journal of Econometrics</em> 144 (1): 62&ndash;80.</p><p>Skrainka, Benjamin S, and Kenneth L Judd. 2011. &ldquo;High Performance Quadrature Rules: How Numerical Integration Affects a Popular Model of Product Differentiation.&rdquo; <em>Available at SSRN 1870703</em>.</p></div><footer></footer></article></section></div><footer class=footer><section class=container>©
 2023 -
 2026
 Journeyman Modeler
